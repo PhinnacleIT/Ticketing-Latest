@@ -182,4 +182,6 @@ $security_i18n_strings = array(
 	__( 'Invalid email address.', 'sg-security' ),
 	__( 'Email %(name)s already exists.', 'sg-security' ),
 	__( 'Human', 'sg-security' ),
+	__( 'User Enumeration Protection', 'sg-security' ),
+	__( 'Prevent unauthenticated visitors from accessing user information through the WordPress REST API. Enabling this option helps protect your site against user enumeration and reduces the risk of targeted attacks. Authenticated users will still be able to access these endpoints.', 'sg-security' ),
 );

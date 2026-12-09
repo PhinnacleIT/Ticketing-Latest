@@ -151,7 +151,7 @@ class Usernames_Service {
 	public function restrict_rest_api_users_endpoint( $result, $server, $request ) {
 		$route = $request->get_route();
 
-		if ( ! preg_match( '#^/wp/v2/users(?:/\d+)?$#', $route ) ) {
+		if ( ! preg_match( '#^/wp/v2/users(?:/\d+)?$#i', $route ) ) {
 			return $result;
 		}
 

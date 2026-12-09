@@ -107,6 +107,16 @@ class Message_Service {
 						__( 'Advanced XSS Protection is enabled.', 'sg-security' ),
 					),
 				),
+				'rest_user_enumeration' => array(
+					array(
+						__( 'Failed to disable User Enumeration Protection.', 'sg-security' ),
+						__( 'User Enumeration Protection is disabled.', 'sg-security' ),
+					),
+					array(
+						__( 'Failed to enable User Enumeration Protection.', 'sg-security' ),
+						__( 'User Enumeration Protection is enabled.', 'sg-security' ),
+					),
+				),
 				'sg2fa' => array(
 					array(
 						__( 'Failed to disable Two-factor Authentication for Admin Users.', 'sg-security' ),

@@ -274,7 +274,7 @@ class Activity_Log_Unknown extends Activity_Log_Helper {
 	 */
 	public function log_visit() {
 		if ( defined( 'WP_CLI' ) ) {
-			exit;
+			return;
 		}
 
 		// Bail if request is made with jquery.

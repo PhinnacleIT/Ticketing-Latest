@@ -28,6 +28,13 @@ class i18n_Service {
 	public $folder;
 
 	/**
+	 * Variable holding the plugin file.
+	 *
+	 * @var string
+	 */
+	public $plugin_file;
+
+	/**
 	 * WordPress.org plugin update-check API endpoint.
 	 */
 	const API_URL = 'https://api.wordpress.org/plugins/update-check/1.1/';
@@ -40,9 +47,12 @@ class i18n_Service {
 	 * @param string $textdomain The text domain that will be used for the instance.
 	 * @param string $folder     The folder that will be used for the instance.
 	 */
-	public function __construct( $textdomain, $folder = '' ) {
+	public function __construct( $textdomain, $folder = '', $plugin_file = '' ) {
 		$this->sg_textdomain = $textdomain;
 		$this->folder        = empty( $folder ) ? $textdomain : $folder;
+		$this->plugin_file   = empty( $plugin_file )
+			? WP_PLUGIN_DIR . '/' . $textdomain . '/' . $textdomain . '.php'
+			: $plugin_file;
 	}
 
 	/**
@@ -174,8 +184,7 @@ class i18n_Service {
 			return;
 		}
 
-		$plugin_file = WP_PLUGIN_DIR . '/' . $this->sg_textdomain . '/' . $this->sg_textdomain . '.php';
-		$plugin_data = get_plugin_data( $plugin_file );
+		$plugin_data = get_plugin_data( $this->plugin_file );
 
 		$request = wp_remote_post(
 			self::API_URL,

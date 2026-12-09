@@ -321,7 +321,9 @@ class Loader {
 	 * @since 1.0.0
 	 */
 	public function add_password_service_hooks() {
-		add_action( 'wp_login', array( $this->password_service, 'force_password_reset' ), 2 );
+		add_action( 'set_auth_cookie', array( $this->password_service, 'capture_login_session_token' ), 10, 6 );
+		add_action( 'set_logged_in_cookie', array( $this->password_service, 'capture_login_session_token' ), 10, 6 );
+		add_action( 'wp_login', array( $this->password_service, 'force_password_reset' ), 2, 2 );
 		add_action( 'resetpass_form', array( $this->password_service, 'hidden_login_field' ) );
 		add_action( 'validate_password_reset', array( $this->password_service, 'validate_password' ), 10, 2 );
 		add_action( 'password_reset', array( $this->password_service, 'remove_password_reset_meta' ) );

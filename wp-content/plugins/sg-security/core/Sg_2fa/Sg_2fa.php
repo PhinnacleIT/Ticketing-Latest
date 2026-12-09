@@ -5,7 +5,6 @@ use SG_Security;
 use SG_Security\Encryption_Service\Encryption_Service;
 use SG_Security\Helper\User_Roles_Trait;
 use PHPGangsta_GoogleAuthenticator;
-use PragmaRX\Recovery\Recovery;
 use \WP_Session_Tokens;
 use SiteGround_Helper\Helper_Service;
 
@@ -23,8 +22,8 @@ class Sg_2fa {
 	 */
 	public $encryption_key_file;
 	public $google_authenticator;
-	public $recovery;
 	public $encryption;
+	public $backup_codes_generator;
 
 	/**
 	 * Session tokens issued by auth cookies in the current request, keyed by user ID.
@@ -62,10 +61,10 @@ class Sg_2fa {
 	 */
 	public function __construct() {
 		// File path to the encryption key. If changed needs to be updated in uninstall as well.
-		$this->encryption_key_file  = defined( 'SGS_ENCRYPTION_KEY_FILE_PATH' ) ? SGS_ENCRYPTION_KEY_FILE_PATH : WP_CONTENT_DIR . '/sgs_encrypt_key.php';
-		$this->google_authenticator = new PHPGangsta_GoogleAuthenticator();
-		$this->recovery             = new Recovery();
-		$this->encryption           = new Encryption_Service( $this->encryption_key_file );
+		$this->encryption_key_file    = defined( 'SGS_ENCRYPTION_KEY_FILE_PATH' ) ? SGS_ENCRYPTION_KEY_FILE_PATH : WP_CONTENT_DIR . '/sgs_encrypt_key.php';
+		$this->google_authenticator   = new PHPGangsta_GoogleAuthenticator();
+		$this->encryption             = new Encryption_Service( $this->encryption_key_file );
+		$this->backup_codes_generator = new Backup_Codes_Generator();
 	}
 
 	/**
@@ -285,7 +284,7 @@ class Sg_2fa {
 		}
 
 		// Generate the backup codes.
-		$generated_backup_codes = $this->recovery->numeric()->setCount( 8 )->setBlocks( 1 )->setChars( 8 )->toArray();
+		$generated_backup_codes = $this->backup_codes_generator->generate();
 
 		// Store the backup codes hashed.
 		$this->store_hashed_user_meta( $user_id, 'sg_security_2fa_backup_codes', $generated_backup_codes );

@@ -1,10 +1,18 @@
 <?php
 namespace SG_Security\Password_Service;
 
+use \WP_Session_Tokens;
+
 /**
  * Class that manages password reset services.
  */
 class Password_Service {
+	/**
+	 * Session tokens issued by auth cookies in the current request, keyed by user ID.
+	 *
+	 * @var array
+	 */
+	private $login_session_tokens = array();
 
 	/**
 	 * Update user meta, so users are forced to change their passwords upon next login.
@@ -22,19 +30,45 @@ class Password_Service {
 	}
 
 	/**
+	 * Remember the session token of an auth cookie issued in this request.
+	 *
+	 * @since 1.7.1
+	 *
+	 * @param string $cookie     The auth cookie value.
+	 * @param int    $expire     The login grace period expiration timestamp.
+	 * @param int    $expiration The cookie expiration timestamp.
+	 * @param int    $user_id    The user ID.
+	 * @param string $scheme     The authentication scheme.
+	 * @param string $token      The session token (passed since WP 4.9).
+	 */
+	public function capture_login_session_token( $cookie, $expire, $expiration, $user_id, $scheme, $token = '' ) {
+		// Parse the cookie too: older WP versions do not pass $token and the cookie may be filtered.
+		$cookie_data = wp_parse_auth_cookie( $cookie, $scheme );
+
+		foreach ( array( $token, empty( $cookie_data['token'] ) ? '' : $cookie_data['token'] ) as $session_token ) {
+			if ( ! empty( $session_token ) ) {
+				$this->login_session_tokens[ (int) $user_id ][ $session_token ] = true;
+			}
+		}
+	}
+
+	/**
 	 * Check if the user has changed his password after a force reset.
 	 *
 	 * @since  1.0.0
 	 *
-	 * @param  string $username The username - either email or username.
+	 * @param string      $username The username - either email or username.
+	 * @param object|null $user     The authenticated user object.
 	 */
-	public function force_password_reset( $username ) {
-		// Try to get the user by username.
-		$user = get_user_by( 'login', $username );
+	public function force_password_reset( $username, $user = null ) {
+		if ( ! ( $user instanceof \WP_User ) ) {
+			// Try to get the user by username.
+			$user = get_user_by( 'login', $username );
 
-		// If not, try getting the user by email.
-		if ( false === $user ) {
-			$user = get_user_by( 'email', $username );
+			// If not, try getting the user by email.
+			if ( false === $user ) {
+				$user = get_user_by( 'email', $username );
+			}
 		}
 
 		// Bail if we have no match.
@@ -52,9 +86,24 @@ class Password_Service {
 			return;
 		}
 
+		$login_session_tokens = isset( $this->login_session_tokens[ $user->ID ] ) ? array_keys( $this->login_session_tokens[ $user->ID ] ) : array();
+		unset( $this->login_session_tokens[ $user->ID ] );
+
 		// Bail if the user has changed the password.
 		if ( 1 !== (int) get_user_meta( $user->ID, 'sg_security_force_password_reset', true ) ) {
 			return;
+		}
+
+		// Revoke only the sessions created by this login, so other devices stay logged in.
+		$session_manager = WP_Session_Tokens::get_instance( $user->ID );
+
+		if ( empty( $login_session_tokens ) ) {
+			// Fail closed if the token was not captured (e.g. wp_set_auth_cookie() is overridden).
+			$session_manager->destroy_all();
+		}
+
+		foreach ( $login_session_tokens as $session_token ) {
+			$session_manager->destroy( $session_token );
 		}
 
 		// Remove the auth cookie.
