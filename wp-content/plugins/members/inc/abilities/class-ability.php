@@ -130,16 +130,22 @@ final class Ability {
 	 * Object input schema. With no required properties, the empty-array default lets clients
 	 * call the ability with no input at all.
 	 *
+	 * An empty property map is left out: PHP would JSON-encode it as [], which strict MCP clients
+	 * reject, and a stdClass would fatal in WordPress's schema validation.
+	 *
 	 * @param array    $properties Property schemas.
 	 * @param string[] $required   Required property names.
 	 * @return array
 	 */
 	public static function object_schema( array $properties, array $required = array() ) {
 		$schema = array(
-			'type'       => 'object',
-			'properties' => $properties,
-			'default'    => array(),
+			'type'    => 'object',
+			'default' => array(),
 		);
+
+		if ( $properties ) {
+			$schema['properties'] = $properties;
+		}
 
 		if ( $required ) {
 			$schema['required'] = $required;
@@ -172,7 +178,7 @@ final class Ability {
 	 * @return string
 	 */
 	public static function settings_cap() {
-		return apply_filters( 'members_settings_capability', 'manage_options' );
+		return members_get_settings_capability();
 	}
 
 	/**

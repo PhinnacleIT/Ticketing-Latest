@@ -6,7 +6,7 @@ Tags: permissions, memberships, roles, capabilities, ai
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 3.3.2
+Stable tag: 3.3.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -257,6 +257,24 @@ So, we just built something we actually enjoyed using.
 5. Select multiple roles per user (edit user screen)
 
 == Changelog ==
+
+= 3.3.5 =
+* Security: Role import and export no longer change or include plugin settings for users who can't manage settings. Thanks to 8add9 for reporting this.
+* Security: Private Site mode now keeps the login, My Account, and registration pages from serving other content.
+* Security: Private Site mode no longer leaves content reachable through the BuddyPress registration and activation exemption. Thanks to Nathan Cross (CyberBadger) for reporting this.
+* Security: Restricted content no longer shows in "load more" style requests, Bricks search results, or comment lists.
+* New: Private Site setting to hide posts, pages, comments, users, media, WooCommerce products, and BuddyPress data from the REST API for logged-out visitors. On by default. If an app or headless site stops loading content, untick it under Members > Settings > Private Site > REST API.
+* Changed: On private sites, logged-out visitors can no longer comment or add products to the cart. Sites that keep some pages public can allow it with the `members_private_site_block_comment`, `members_private_site_block_add_to_cart`, and `members_private_site_block_wc_ajax` filters (return false); shops using WooCommerce blocks also need to untick the REST API setting above, or remove `wc/store` with the `members_private_site_rest_namespaces` filter.
+* Changed: Visitors without access can no longer comment on restricted posts, and their comment sections are hidden.
+* Changed: Restricted WooCommerce products are now fully locked, including add to cart.
+* Changed: Some classic themes (e.g. Twenty Twenty-One) now hide featured images on restricted posts. To show them, add `add_filter( 'members_lock_restricted_posts', '__return_false' );` (this also lets visitors without access comment on restricted posts and add restricted products to the cart again, and shows their comment sections).
+
+= 3.3.4 =
+* Fixed: AI tools with no inputs no longer cause Cursor and OpenCode to reject the Members tool list.
+
+= 3.3.3 =
+* Security: Private Site mode no longer leaves content reachable through the WooCommerce My Account page's exemption. Thanks to HUMIN KANG for reporting this.
+* Fixed: Login, lost password, and registration pages served by Theme My Login no longer redirect to themselves in Private Site mode.
 
 = 3.3.2 =
 * Security: Private Site mode no longer leaves content reachable through the login page's exemption on sites whose login URL is served from a front-end path. Thanks to Nathan Cross (CyberBadger) for reporting this.
