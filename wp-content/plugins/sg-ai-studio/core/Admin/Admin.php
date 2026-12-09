@@ -30,6 +30,74 @@ class Admin {
 	);
 
 	/**
+	 * Query arg carrying the recommendation id in recommendation campaign links.
+	 *
+	 * @var string
+	 */
+	const RECOMMENDATION_QUERY_ARG = 'r_id';
+
+	/**
+	 * Decoded response of the recommendation request, null when none was made.
+	 *
+	 * @var array|null
+	 */
+	private $recommendation = null;
+
+	/**
+	 * Fetch the recommendation referenced by the `r_id` query arg, if present.
+	 *
+	 * @since  2.0.1
+	 *
+	 * @return void
+	 */
+	public function load_recommendation() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( empty( $_GET[ self::RECOMMENDATION_QUERY_ARG ] ) ) {
+			return;
+		}
+
+		if ( wp_doing_ajax() || ! Helper::can_use_agent() ) {
+			return;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$recommendation_id = sanitize_text_field( wp_unslash( $_GET[ self::RECOMMENDATION_QUERY_ARG ] ) );
+
+		if ( ! wp_is_uuid( $recommendation_id ) ) {
+			return;
+		}
+
+		$auth_token = Helper::generate_ai_studio_token();
+
+		if ( empty( $auth_token ) ) {
+			return;
+		}
+
+		$hostname = Helper::is_staging_environment()
+			? 'https://api.staging.studio.siteground.ai'
+			: 'https://api.studio.siteground.ai';
+
+		$response = wp_remote_get(
+			$hostname . '/api/v1/wp/recommendations/' . rawurlencode( $recommendation_id ),
+			array(
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $auth_token,
+				),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return;
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+
+		if ( is_array( $body ) ) {
+			$this->recommendation = $body;
+		}
+	}
+
+	/**
 	 * Get the translated menu titles of the subpages.
 	 *
 	 * @since  1.3.3
@@ -177,14 +245,18 @@ class Admin {
 				'WPAIStudioAdminConfig',
 				array(
 					'config'       => array(
-						'home_url'      => get_home_url(),
-						'rest_base'     => rtrim( esc_url_raw( rest_url() ), '/' ),
-						'localeSlug'    => join( '-', explode( '_', \get_user_locale() ) ),
-						'locale'        => $i18n_service->get_i18n_data_json(),
-						'wp_nonce'      => wp_create_nonce( 'wp_rest' ),
-						'assetsPath'    => SG_AI_Studio\URL . '/assets/',
-						'is_siteground' => \SG_AI_Studio\Helper\Helper::is_siteground(),
-						'wp_version'    => $wp_version,
+						'home_url'       => get_home_url(),
+						'rest_base'      => rtrim( esc_url_raw( rest_url() ), '/' ),
+						'localeSlug'     => join( '-', explode( '_', \get_user_locale() ) ),
+						'locale'         => $i18n_service->get_i18n_data_json(),
+						'is_staging'       => Helper::is_staging_environment(),
+						'wp_nonce'       => wp_create_nonce( 'wp_rest' ),
+						'assetsPath'     => SG_AI_Studio\URL . '/assets/',
+						'is_siteground'  => \SG_AI_Studio\Helper\Helper::is_siteground(),
+						'wp_version'     => $wp_version,
+						'quickActions'   => Helper::get_quick_actions(),
+						'plugin_version' => \SG_AI_Studio\VERSION,
+
 					),
 					'page'         => $current_page,
 					'domElementId' => 'wp-ai-studio-admin-container',
@@ -259,6 +331,12 @@ class Admin {
 				delete_option( 'sg_ai_studio_force_open_chat' );
 			}
 
+			// Open the chat when landing from a recommendation link, so the recommendation
+			// (or its "no longer available" state) is shown straight away.
+			if ( null !== $this->recommendation ) {
+				$force_open_chat = true;
+			}
+
 			// Localize the script with necessary data.
 			$localized_data = array(
 				'config'       => array(
@@ -279,56 +357,7 @@ class Admin {
 					'chat_bubble_admin_hidden' => (bool) get_option( 'sg_ai_studio_chat_bubble_admin_hidden', false ),
 					'defaultDisplayMode'      => get_option( 'sg_ai_studio_chat_display_mode_admin', 'popover' ),
 					'chatSource'       => 'wp_admin_chatbox',
-					'quickActions'     => array(
-						'categories'   => array(
-							array(
-								'type'  => 'most-popular',
-								'title' => __( 'Most Popular', 'sg-ai-studio' ),
-								'icon'  => 'star',
-							),
-							array(
-								'type'  => 'create-and-manage-content',
-								'title' => __( 'Create & Manage Content', 'sg-ai-studio' ),
-								'icon'  => 'edit_square',
-							),
-							array(
-								'type'  => 'optimize-and-protect',
-								'title' => __( 'Optimize & Protect', 'sg-ai-studio' ),
-								'icon'  => 'trending_up',
-							),
-							array(
-								'type'  => 'store',
-								'title' => __( 'Store', 'sg-ai-studio' ),
-								'icon'  => 'shopping_cart',
-							),
-						),
-						'actions'      => array(
-							'most-popular'        => array(
-								__( 'Write an SEO-friendly blog post with AI images and headings', 'sg-ai-studio' ),
-								__( 'Run a full SEO audit of my site', 'sg-ai-studio' ),
-								__( 'Speed up my site automatically (with SiteGround Speed Optimizer)', 'sg-ai-studio' ),
-							),
-							'create-and-manage-content' => array(
-								__( 'Create a new page from scratch (with Gutenberg building blocks)', 'sg-ai-studio' ),
-								__( 'Improve an existing post - rewrite for SEO and readability', 'sg-ai-studio' ),
-								__( 'Create 10 blog post title ideas', 'sg-ai-studio' ),
-								__( 'Clean up my site - remove sample pages and spam comments', 'sg-ai-studio' ),
-							),
-							'optimize-and-protect'   => array(
-								__( 'Speed - Optimize site performance (caching, images, CSS via SiteGround Speed Optimizer)', 'sg-ai-studio' ),
-								__( 'Secure my site - Apply recommended security hardening (via Security Optimizer)', 'sg-ai-studio' ),
-								__( 'Update my site, plugins and themes', 'sg-ai-studio' ),
-								__( 'Run a full SEO audit of my site', 'sg-ai-studio' ),
-							),
-							'store'        => array(
-								__( 'Generate sales report for last week including best selling products', 'sg-ai-studio' ),
-								__( 'Show pending orders and help me process them', 'sg-ai-studio' ),
-								__( 'Create a discount coupon', 'sg-ai-studio' ),
-								__( 'Generate product descriptions (for WooCommerce)', 'sg-ai-studio' ),
-							),
-						),
-						'actionsTitle' => __( 'Suggested actions', 'sg-ai-studio' ),
-					),
+					'quickActions'     => Helper::get_quick_actions(),
 				),
 				'page'         => 'chat',
 				'domElementId' => 'wp-ai-studio-container',
@@ -337,6 +366,11 @@ class Admin {
 			// Only expose page_context when the current page could be determined.
 			if ( null !== $page_context ) {
 				$localized_data['config']['page_context'] = $page_context;
+			}
+
+			// Only expose the recommendation when one was requested via the URL.
+			if ( null !== $this->recommendation ) {
+				$localized_data['config']['recommendation'] = $this->recommendation;
 			}
 
 			wp_localize_script(
@@ -443,6 +477,9 @@ class Admin {
 		);
 		?>
 		<div id="wp-ai-studio-admin-container" class="sg-ai-admin <?php echo empty( $api_key ) ? 'no-api-key' : ''; ?>"></div>
+		<style>
+			.auto-fold #wpcontent { padding-left: 0 !important; }
+		</style>
 		<?php
 	}
 

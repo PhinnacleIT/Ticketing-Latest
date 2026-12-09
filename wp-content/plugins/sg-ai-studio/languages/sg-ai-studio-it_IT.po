@@ -1734,7 +1734,7 @@ msgstr "Il prompt non può essere vuoto"
 #: /chroot/plugins/sg-ai-studio/core/Rest/Gutenberg.php:273
 #: /chroot/plugins/sg-ai-studio/core/Rest/Gutenberg.php:380
 msgid "Prompt is required."
-msgstr "È richiesta tempestività."
+msgstr "Il prompt è obbligatorio."
 
 #: /chroot/plugins/sg-ai-studio/core/Rest/Settings_Page.php:403
 msgid "Provider connected status has been updated successfully."
@@ -1797,7 +1797,7 @@ msgstr "Esegui un’analisi SEO completa del mio sito"
 
 #: /chroot/plugins/sg-ai-studio/assets/react-strings.php:142
 msgid "Run bulk actions with one prompt"
-msgstr "Esegui azioni in blocco con un solo comando"
+msgstr "Esegui azioni in blocco con un solo prompt"
 
 #: /chroot/plugins/sg-ai-studio/assets/react-strings.php:192
 msgid "save"
@@ -2481,3 +2481,66 @@ msgstr "Token insufficienti. Contatta il tuo amministratore."
 
 msgid "User"
 msgstr "Utente"
+
+msgid "Asking for your input"
+msgstr "Sto aspettando la tua risposta"
+
+msgid "Back"
+msgstr "Indietro"
+
+msgid "Collapse steps"
+msgstr "Nascondi i passaggi"
+
+msgid "Contains errors"
+msgstr "Contiene errori"
+
+msgid "Decide for me"
+msgstr "Decidi tu per me"
+
+msgid "Done"
+msgstr "Fatto"
+
+msgid "Download %(name)s"
+msgstr "Scarica %(name)s"
+
+msgid "Expand steps"
+msgstr "Mostra i passaggi"
+
+msgid "Finished %(count)d tasks"
+msgstr "%(count)d attività completate"
+
+msgid "Finished 1 task"
+msgstr "1 attività completata"
+
+msgid "No preference, you decide"
+msgstr "Nessuna preferenza, decidi tu"
+
+msgid "Open %(name)s"
+msgstr "Apri %(name)s"
+
+msgid "Sharing a file"
+msgstr "Sto condividendo un file"
+
+msgid "Type your own answer"
+msgstr "Scrivi la tua risposta"
+
+msgid "Working"
+msgstr "Sto lavorando"
+
+msgid "Attach files"
+msgstr "Allega file"
+
+msgid "Cannot attach more than %(max)d files"
+msgstr "Non puoi allegare più di %(max)d file"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Remove file"
+msgstr "Rimuovi file"
+
+msgid "Some files failed to upload. Retry or remove them before sending."
+msgstr "Non è stato possibile caricare alcuni file. Riprova o rimuovili prima di inviare."
+
+msgid "The AI Agent chat is not available on this page. Please reload and try again."
+msgstr "La chat dell'AI Agent non è disponibile in questa pagina. Ricarica e riprova."
