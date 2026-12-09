@@ -74,7 +74,7 @@ if ( ! class_exists( 'Prflxtrflds_Settings_Tabs' ) ) {
 				$this->options['notify_user_register_message'] = isset( $_POST['prflxtrflds_notify_user_register_message'] ) ? wp_kses_post( wp_unslash( $_POST['prflxtrflds_notify_user_register_message'] ) ) : $this->options['notify_user_register_message'];
 
 				update_option( 'prflxtrflds_options', $this->options );
-				$message = __( 'Settings saved.', 'profile-extra-fields-pro' );
+				$message = __( 'Settings saved.', 'profile-extra-fields' );
 			}
 			return compact( 'message', 'notice', 'error' );
 		}

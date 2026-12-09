@@ -328,7 +328,7 @@ if ( ! class_exists( 'Prflxtrflds_Fields_List' ) ) {
 				'all' !== $_GET['prflxtrflds_role_id']
 			) {
 				$selected_role = filter_input( INPUT_GET, 'prflxtrflds_role_id', FILTER_SANITIZE_NUMBER_INT );
-				$rolerequest   = 'AND ' . $table_roles_and_fields . ".`role_id`='" . $selected_role . "' ORDER BY " . $table_roles_and_fields . '.`field_order` ASC';
+				$rolerequest   = $wpdb->prepare( 'AND ' . $table_roles_and_fields . ".`role_id`= %d ORDER BY " . $table_roles_and_fields . '.`field_order` ASC', $selected_role );
 			}
 			/** Default WHERE query */
 			$searchrequest = '1=1';
@@ -336,26 +336,37 @@ if ( ! class_exists( 'Prflxtrflds_Fields_List' ) ) {
 			if ( isset( $_GET['s'] ) && '' !== trim( sanitize_text_field( wp_unslash( $_GET['s'] ) ) ) ) {
 				/** Sanitize search query */
 				$searchrequest = filter_input( INPUT_GET, 's', FILTER_SANITIZE_ENCODED );
-				$searchrequest = $table_fields_id . ".`field_name` LIKE '%" . $searchrequest . "%'";
+				$searchrequest = $wpdb->prepare( $table_fields_id . ".`field_name` LIKE %s", '%' . $searchrequest . '%' );
 			}
 			/** Fields for plugins where clause */
 
 			$not = '';
+			$where_sql = '';
 			if ( '' === $where ) {
 				$plugins_data = apply_filters( 'bws_bkng_prflxtrflds_get_data', $plugins_data = array() );
 				if ( is_plugin_active( 'bws-login-register-pro/bws-login-register-pro.php' ) || is_plugin_active( 'bws-login-register/bws-login-register.php' ) ) {
 					array_push( $plugins_data, array( 'slug' => 'bws_login_register_form' ) );
 				}
 				$slugs        = array_column( $plugins_data, 'slug' );
-				$where        = implode( "', '", $slugs );
-				$not          = 'NOT';
+				if ( ! empty( $slugs ) ) {
+					$where_esses  = array_fill( 0, count( $slugs ), '%s' );
+					$not          = 'NOT';
+					$where_sql = $wpdb->prepare( 
+						'AND ' . $table_fields_id . '.`field_id` ' . $not . ' IN (
+							SELECT ' . $table_roles_meta . '.`field_id`
+							FROM ' . $table_roles_meta . '
+							WHERE ' . $table_roles_meta . '.`show_in` IN ( ' . implode( ',', $where_esses ) . ' ) AND ' . $table_roles_meta . '.`value` != ""
+						)',
+						$slugs
+					);
+				}
+			} else {
+				$where_sql = 'AND ' . $table_fields_id . '.`field_id` ' . $not . ' IN (
+					SELECT ' . $table_roles_meta . '.`field_id`
+					FROM ' . $table_roles_meta . '
+					WHERE ' . $table_roles_meta . '.`show_in` IN ( "' . $where . '" ) AND ' . $table_roles_meta . '.`value` != ""
+				)';
 			}
-
-			$where_sql = 'AND ' . $table_fields_id . '.`field_id` ' . $not . ' IN (
-				SELECT ' . $table_roles_meta . '.`field_id`
-				FROM ' . $table_roles_meta . '
-				WHERE ' . $table_roles_meta . '.`show_in` IN ( "' . $where . '" ) AND ' . $table_roles_meta . '.`value` != ""
-			)';
 
 			$query = 'SELECT ' . $table_roles_and_fields . '.`field_order`, ' .
 					$table_fields_id . '.`field_id`, ' .
@@ -374,7 +385,6 @@ if ( ! class_exists( 'Prflxtrflds_Fields_List' ) ) {
 					' ON ' . $table_roles_id . '.`role_id`=' . $table_roles_and_fields . '.`role_id`' .
 					' WHERE ' . $searchrequest . ' ' . $where_sql . ' ' .
 					$rolerequest;
-
 			/** Get result from database with repeat id with other role */
 			$fields_query_result = $wpdb->get_results( $query, ARRAY_A );
 			$i                   = 0;

@@ -6,7 +6,7 @@ Description: Add extra fields to default WordPress user profile. The easiest way
 Author: BestWebSoft
 Text Domain: profile-extra-fields
 Domain Path: /languages
-Version: 1.3.7
+Version: 1.3.8
 Author URI: https://bestwebsoft.com/
 License: GPLv3 or later
  */
@@ -223,7 +223,7 @@ if ( ! function_exists( 'prflxtrflds_export_file' ) ) {
 			header( 'Content-Type: application/octet-stream' );
 			header( 'Content-Disposition: attachment; filename="prflxtrflds_' . $format . '_export.csv"' );
 			echo wp_kses_post( $wp_filesystem->get_contents( $file_name ) );
-			unlink( $file_name );
+			wp_delete_file( $file_name );
 			exit();
 		}
 	}
@@ -1042,6 +1042,7 @@ if ( ! function_exists( 'prflxtrflds_edit_field' ) ) {
 
 			if ( 10 === $field_type_id ) {
 				if ( empty( $_POST['prflxtrflds_pattern'] ) ) {
+					/* translators: 1: String with symbols */
 					$error .= sprintf( __( 'Please specify a mask which will be used for the phone validation, where * is a number. Use only the following symbols %1$s', 'profile-extra-fields' ), '* - ( ) +' );
 				}
 			} elseif ( in_array( $field_type_id, array( '3', '4', '5' ) ) &&
@@ -1484,6 +1485,7 @@ if ( ! function_exists( 'prflxtrflds_edit_field' ) ) {
 						<th><?php esc_html_e( 'Pattern', 'profile-extra-fields' ); ?></th>
 						<td>
 							<input type="text" name="prflxtrflds_pattern" value="<?php echo esc_attr( $field_pattern ); ?>" />
+							<?php /* translators: 1: String with symbols */ ?>
 							<div class="bws_info"><?php printf( esc_html__( 'Please specify a mask which will be used for the phone validation, where * is a number. Use only the following symbols %1$s', 'profile-extra-fields' ), '* - ( ) +' ); ?></div>
 						</td>
 					</tr>
@@ -1848,6 +1850,7 @@ if ( ! function_exists( 'prflxtrflds_edit_field' ) ) {
 									echo ' checked="checked"';}
 								?>
 								/>
+								<?php /* translators: 1: Plugin name */ ?>
 								<span class="bws_info"><?php printf( esc_html__( 'Enable to display this field for %1$s.', 'profile-extra-fields' ), esc_html( $plugin['name'] ) ); ?></span>
 							</label>
 						</td>
@@ -1864,6 +1867,7 @@ if ( ! function_exists( 'prflxtrflds_edit_field' ) ) {
 												checked( $show_in[ $plugin['slug'] ][ $slug ], '1' );}
 											?>
 										/>
+										<?php /* translators: 1: Plugin name */ ?>
 										<span class="bws_info"><?php printf( esc_html__( 'Enable to display this field for %1$s.', 'profile-extra-fields' ), esc_attr( $name ) ); ?></span>
 									</label>
 								</td>
@@ -1905,6 +1909,7 @@ if ( ! function_exists( 'prflxtrflds_edit_field' ) ) {
 							<td>
 								<label>
 									<input disabled="disabled" type="checkbox" value="1" />
+									<?php /* translators: 1: Plugin name */ ?>
 									<span class="bws_info"><?php printf( esc_html__( 'Enable to display this field for %1$s.', 'profile-extra-fields' ), esc_html( $plugin['name'] ) ); ?>
 										<?php printf( '<a href="%1$s" target="_blank">%2$s %3$s</a>', esc_url( $button_link ), esc_html( $button_text ), esc_html( $plugin['name'] ) ); ?>
 									</span>
@@ -2258,10 +2263,12 @@ if ( ! function_exists( 'prflxtrflds_fields' ) ) {
 				if ( ! empty( $bws_plugins ) ) {
 					foreach ( $bws_plugins as $path => $plugin ) {
 						if ( array_key_exists( $path, $all_plugins ) ) {
+							/* translators: 1: Plugin name, 2: Plugin name */
 							$message     = sprintf( __( 'Activate %1$s to display fields for %2$s.', 'profile-extra-fields' ), $plugin['name'], $plugin['name'] );
 							$button_link = self_admin_url( 'plugins.php' );
 							$button_text = __( 'Activate', 'profile-extra-fields' );
 						} else {
+							/* translators: 1: Plugin name, 2: Plugin name */
 							$message     = sprintf( __( 'Install %1$s to display fields for %2$s.', 'profile-extra-fields' ), $plugin['name'], $plugin['name'] );
 							$button_link = $plugin['link'];
 							$button_text = __( 'Download', 'profile-extra-fields' );
@@ -2300,7 +2307,7 @@ if ( ! function_exists( 'prflxtrflds_fields' ) ) {
 									<div class="bws_table_bg" style="top: 0;"></div>
 									<table class="form-table prflxtrflds-export-table">
 										<tr>
-											<th><?php esc_html_e( 'Import Data', 'profile-extra-fields-pro' ); ?></th>
+											<th><?php esc_html_e( 'Import Data', 'profile-extra-fields' ); ?></th>
 											<td>
 												<label>
 													<input type="file" name="prflxtrflds-import-file" accept=".csv">
@@ -2354,14 +2361,14 @@ if ( ! function_exists( 'prflxtrflds_fields' ) ) {
 						if ( isset( $prflxtrflds_fields_list_table->items ) && ( 1 < count( $prflxtrflds_fields_list_table->items ) ) ) { /* Show drag-n-drop message if items > 2 */
 							?>
 							<p class="hide-if-no-js prflxtrflds-hide-if-is-mobile">
-								<?php esc_html_e( 'Drag each item into the order you would like to display it on the user page', 'profile-extra-fields-pro' ); ?>
+								<?php esc_html_e( 'Drag each item into the order you would like to display it on the user page', 'profile-extra-fields' ); ?>
 							</p>
 						<?php } ?>
 						<form class="prflxtrflds-wplisttable-searchform" method="get" action="<?php get_admin_url(); ?>?page=profile-extra-fields-pro.php&tab-action=login_register">
 							<input type="hidden" name="page" value="profile-extra-fields-pro.php" />
 							<?php
 							wp_nonce_field( 'prflxtrflds_nonce_name', 'prflxtrflds_nonce_name', false );
-							$prflxtrflds_fields_list_table->search_box( __( 'Search', 'profile-extra-fields-pro' ), 'search_id' );
+							$prflxtrflds_fields_list_table->search_box( __( 'Search', 'profile-extra-fields' ), 'search_id' );
 							?>
 							<?php $prflxtrflds_fields_list_table->display(); ?>
 						</form>
@@ -2374,7 +2381,7 @@ if ( ! function_exists( 'prflxtrflds_fields' ) ) {
 						<tr>
 							<td>
 								<br>
-								<span class="bws_info"><?php esc_html_e( 'Install Subscriber to display fields for Subscriber.', 'profile-extra-fields-pro' ); ?> <a target="_blank" href="https://bestwebsoft.com/products/wordpress/plugins/subscriber/?k=1ede2c97fe3ff296c2a729ff6348e105&amp;pn=809&amp;v=<?php echo esc_attr( $prflxtrflds_plugin_info['Version'] ); ?>&amp;wp_v=<?php echo esc_attr( $wp_version ); ?>"><?php esc_html_e( 'Download Subscriber', 'profile-extra-fields-pro' ); ?></a></span>
+								<span class="bws_info"><?php esc_html_e( 'Install Login & Register Form by BestWebSoft to display fields for Login & Register Form by BestWebSoft.', 'profile-extra-fields' ); ?> <a target="_blank" href="https://bestwebsoft.com/products/wordpress/plugins/subscriber/?k=c37eed44c2fe607f3400914345cbdc8a&amp;pn=1085&amp;v=<?php echo esc_attr( $prflxtrflds_plugin_info['Version'] ); ?>&amp;wp_v=<?php echo esc_attr( $wp_version ); ?>"><?php esc_html_e( 'Download Login & Register Form by BestWebSoft', 'profile-extra-fields' ); ?></a></span>
 								<br><br>
 							</td>
 						</tr>
@@ -2382,7 +2389,7 @@ if ( ! function_exists( 'prflxtrflds_fields' ) ) {
 						<tr>
 							<td>
 								<br>
-								<span class="bws_info"><?php esc_html_e( 'Activate Subscriber to display fields for Subscriber.', 'profile-extra-fields-pro' ); ?><?php printf( ' <a href="%s" target="_blank">%s Subscriber</a>', esc_url( self_admin_url( 'plugins.php' ) ), esc_html__( 'Activate', 'profile-extra-fields-pro' ) ); ?></span>
+								<span class="bws_info"><?php esc_html_e( 'Activate Login & Register Form by BestWebSoft to display fields for Login & Register Form by BestWebSoft.', 'profile-extra-fields' ); ?><?php printf( ' <a href="%s" target="_blank">%s Login & Register Form by BestWebSoft</a>', esc_url( self_admin_url( 'plugins.php' ) ), esc_html__( 'Activate', 'profile-extra-fields' ) ); ?></span>
 								<br><br>
 							</td>
 						</tr>
@@ -2530,6 +2537,7 @@ if ( ! function_exists( 'prflxtrflds_show_data' ) ) {
 						/** Check for existing user */
 						if ( ! is_numeric( $user_id ) || ! get_user_by( 'id', absint( $user_id ) ) ) {
 							/** Show error if user id not exist, or data is uncorrect */
+							/* translators: 1: User ID */
 							$error_message = sprintf( __( 'User with entered id (id=%1$s) does not exist!', 'profile-extra-fields' ), esc_attr( $user_id ) );
 						}
 					}
@@ -2553,6 +2561,7 @@ if ( ! function_exists( 'prflxtrflds_show_data' ) ) {
 				}
 				/** If not exist users for choisen role. User ids is empty and select all users */
 				if ( empty( $user_ids ) ) {
+					/* translators: 1: User Role */
 					$error_message = sprintf( __( 'There are no users for the selected roles ( %1$s )', 'profile-extra-fields' ), esc_attr( $param['user_role'] ) );
 				}
 			}
@@ -2561,6 +2570,7 @@ if ( ! function_exists( 'prflxtrflds_show_data' ) ) {
 		if ( ! empty( $param['display'] ) ) {
 			/** If this values is not supported */
 			if ( ! in_array( $param['display'], array( 'left', 'top', 'right', 'side', 'columns', 'rows' ) ) ) {
+				/* translators: 1: Display option */
 				$error_message .= sprintf( __( 'Unsupported shortcode option (display=%1$s)', 'profile-extra-fields' ), esc_attr( $param['display'] ) );
 			} else {
 				$display = $param['display'];
@@ -3053,45 +3063,54 @@ if ( ! function_exists( 'prflxtrflds_show_field' ) ) {
 			$user_id = $param['user_id'];
 			if ( ! is_numeric( $user_id ) || ! get_user_by( 'id', intval( $user_id ) ) ) {
 				/** Show error if user id not exist, or data is uncorrect */
+				/* translators: 1: User ID */
 				$error_message = sprintf( __( 'User with entered id(id=%1$s) does not exist!', 'profile-extra-fields' ), esc_attr( $user_id ) );
+			}
+			if ( ! current_user_can( 'manage_options' ) && get_current_user_id() != $user_id ) {
+				/** Show error if user don\'t have permission to access info */
+				$error_message = __( 'You don\'t have permission to access this information!', 'profile-extra-fields' );
 			}
 		}
 
-		$field_ids = $wpdb->get_col( 'SELECT `field_id` FROM `' . $wpdb->base_prefix . 'prflxtrflds_fields_id`' );
+		if ( empty( $error_message ) ) {
 
-		if ( ! in_array( $param['field_id'], $field_ids ) ) {
-			$error_message = sprintf( __( 'Field with entered id(id=%1$s) does not exist!', 'profile-extra-fields' ), esc_attr( $param['field_id'] ) );
-		}
+			$field_ids = $wpdb->get_col( 'SELECT `field_id` FROM `' . $wpdb->base_prefix . 'prflxtrflds_fields_id`' );
 
-		$field_type = $wpdb->get_var(
-			$wpdb->prepare(
-				'SELECT `field_type_id`
-				FROM `' . $wpdb->prefix . 'prflxtrflds_fields_id` 
-				WHERE `field_id` =%d',
-				$param['field_id']
-			)
-		);
+			if ( ! in_array( $param['field_id'], $field_ids ) ) {
+				/* translators: 1: Field ID */
+				$error_message = sprintf( __( 'Field with entered id(id=%1$s) does not exist!', 'profile-extra-fields' ), esc_attr( $param['field_id'] ) );
+			}
 
-		if ( in_array( $field_type, array( '3', '4', '5' ) ) ) {
-			/** Query if type of field is checkbox, radio or drop list*/
-			$query = $wpdb->prepare(
-				'SELECT `value_name`
-				FROM `' . $wpdb->prefix . 'prflxtrflds_field_values` 
-				WHERE `value_id` 
-				IN ( SELECT `user_value` FROM `' . $wpdb->prefix . 'prflxtrflds_user_field_data` WHERE `user_id`=%d AND `field_id`=%d )',
-				$user_id,
-				$param['field_id']
+			$field_type = $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT `field_type_id`
+					FROM `' . $wpdb->prefix . 'prflxtrflds_fields_id` 
+					WHERE `field_id` =%d',
+					$param['field_id']
+				)
 			);
-			$field = implode( ', ', $wpdb->get_col( $query ) );
-		} else {
-			$query = $wpdb->prepare(
-				'SELECT `user_value`
-				FROM `' . $wpdb->prefix . 'prflxtrflds_user_field_data`
-				WHERE `field_id` = %d AND `user_id` = %d',
-				$param['field_id'],
-				$user_id
-			);
-			$field = $wpdb->get_var( $query );
+
+			if ( in_array( $field_type, array( '3', '4', '5' ) ) ) {
+				/** Query if type of field is checkbox, radio or drop list*/
+				$query = $wpdb->prepare(
+					'SELECT `value_name`
+					FROM `' . $wpdb->prefix . 'prflxtrflds_field_values` 
+					WHERE `value_id` 
+					IN ( SELECT `user_value` FROM `' . $wpdb->prefix . 'prflxtrflds_user_field_data` WHERE `user_id`=%d AND `field_id`=%d )',
+					$user_id,
+					$param['field_id']
+				);
+				$field = implode( ', ', $wpdb->get_col( $query ) );
+			} else {
+				$query = $wpdb->prepare(
+					'SELECT `user_value`
+					FROM `' . $wpdb->prefix . 'prflxtrflds_user_field_data`
+					WHERE `field_id` = %d AND `user_id` = %d',
+					$param['field_id'],
+					$user_id
+				);
+				$field = $wpdb->get_var( $query );
+			}
 		}
 
 		if ( ! empty( $error_message ) ) {
@@ -3101,7 +3120,7 @@ if ( ! function_exists( 'prflxtrflds_show_field' ) ) {
 				return '';
 			}
 		} else {
-			return $field;
+			return esc_html( $field );
 		}
 	}
 }
@@ -3168,20 +3187,19 @@ if ( ! function_exists( 'prflxtrflds_show_edit_form' ) ) {
 												array(
 													'user_id'    => esc_sql( $user_id ),
 													'field_id'   => esc_sql( absint( $id ) ),
-													'user_value' => esc_sql( wp_filter_post_kses( wp_unslash( $user_value ) ) ),
+													'user_value' => wp_kses_post( wp_unslash( $user_value ) ),
 												)
 											);
 										}
 										$message = __( 'Profile updated', 'profile-extra-fields' );
 									} else {
-										$user_value = wp_filter_post_kses( wp_unslash( $val ) );
 										/** Insert or update value */
 										$wpdb->replace(
 											$wpdb->base_prefix . 'prflxtrflds_user_field_data',
 											array(
 												'user_id'    => esc_sql( $user_id ),
 												'field_id'   => esc_sql( absint( $id ) ),
-												'user_value' => esc_sql( $user_value ),
+												'user_value' => wp_kses_post( wp_unslash( $val ) ),
 											)
 										);
 										$message = __( 'Profile updated', 'profile-extra-fields' );
@@ -3703,12 +3721,15 @@ if ( ! function_exists( 'prflxtrflds_fields_table' ) ) {
 			$title = '';
 			switch ( $plugin['name'] ) {
 				case 'Profile':
+					/* translators: 1: Plugin name */
 					$title = isset( $prflxtrflds_options['user_section_profile_title'] ) ? $prflxtrflds_options['user_section_profile_title'] : sprintf( esc_html__( '%1$s Extra Fields', 'profile-extra-fields' ), esc_html( $plugin['name'] ) );
 					break;
 				case 'Car Rental V2':
+					/* translators: 1: Plugin name */
 					$title = isset( $prflxtrflds_options['user_section_car_title'] ) ? $prflxtrflds_options['user_section_car_title'] : sprintf( esc_html__( '%1$s Extra Fields', 'profile-extra-fields' ), esc_html( $plugin['name'] ) );
 					break;
-				default: 
+				default:
+					/* translators: 1: Plugin name */
 					$title = sprintf( esc_html__( '%1$s Extra Fields', 'profile-extra-fields' ), esc_html( $plugin['name'] ) );
 					break;
 			}
@@ -3808,7 +3829,7 @@ if ( ! function_exists( 'prflxtrflds_fields_table' ) ) {
 					}
 					if ( '0' === $one_entry['editable'] && ( 'profile.php' !== $hook_suffix || ! current_user_can( 'edit_users' ) ) ) {
 						$editable_attr            = ' readonly="readonly" disabled="disabled"';
-						$hidden_noneditable_field = '<input type="hidden" name="prflxtrflds_not_editable[]" value="' . $one_entry['field_id'] . '" />';
+						$hidden_noneditable_field = '<input type="hidden" name="prflxtrflds_not_editable[]" value="' . esc_attr( $one_entry['field_id'] ) . '" />';
 					} else {
 						$editable_attr            = '';
 						$hidden_noneditable_field = '';
@@ -4119,6 +4140,7 @@ if ( ! function_exists( 'prflxtrflds_create_user_error' ) ) {
 					if ( empty( $_POST['prflxtrflds_user_field_value'][ $required_id ] ) ) {
 						/** Error for non-textfield */
 						$name = isset( $_POST['prflxtrflds_field_name'][ $required_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $required_id ] ) ) : '';
+						/* translators: 1: Field name */
 						$errors->add( 'prflxtrflds_required_error', sprintf( __( 'Required field %1$s is not filled. Data was not saved!', 'profile-extra-fields' ), '<strong>' . esc_html( $name ) . '</strong>' ) );
 						$required_array[] = $required_id;
 					}
@@ -4131,6 +4153,7 @@ if ( ! function_exists( 'prflxtrflds_create_user_error' ) ) {
 					) {
 						if ( ! preg_match( '/^' . str_replace( '\*', '[0-9]', preg_quote( $pattern ) ) . '$/', sanitize_text_field( wp_unslash( $_POST['prflxtrflds_user_field_value'][ $field_id ] ) ) ) ) {
 							$name = isset( $_POST['prflxtrflds_field_name'][ $field_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $field_id ] ) ) : '';
+							/* translators: 1: Field name */
 							$errors->add( 'prflxtrflds_match_error', sprintf( __( 'Field %1$s does not match %2$s. Data was not saved!', 'profile-extra-fields' ), '<strong>' . esc_html( $name ) . '</strong>', '<strong>' . $pattern . '</strong>' ) );
 						}
 					}
@@ -4162,10 +4185,12 @@ if ( ! function_exists( 'prflxtrflds_create_user_error' ) ) {
 							$d = date_create_from_format( $pattern, $_POST['prflxtrflds_user_field_value'][ $field_id ] );
 							if ( ! $d || $d->format( $pattern ) !== $_POST['prflxtrflds_user_field_value'][ $field_id ] ) {
 								$name = isset( $_POST['prflxtrflds_field_name'][ $field_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $field_id ] ) ) : '';
+								/* translators: 1: Field name, 2: Pattern */
 								$errors->add( 'prflxtrflds_match_error', sprintf( __( 'Field %1$s does not match %2$s. Data was not saved!', 'profile-extra-fields' ), '<strong>' . esc_html( $name ) . '</strong>', '<strong>' . $pattern . '</strong>' ) );
 							}
 						} elseif ( ! strtotime( $_POST['prflxtrflds_user_field_value'][ $field_id ] ) ) {
 							$name = isset( $_POST['prflxtrflds_field_name'][ $field_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $field_id ] ) ) : '';
+							/* translators: 1: Field name, 2: Pattern */
 							$errors->add( 'prflxtrflds_match_error', sprintf( __( 'Field %1$s does not match %2$s. Data was not saved!', 'profile-extra-fields' ), '<strong>' . esc_html( $name ) . '</strong>', '<strong>' . $pattern . '</strong>' ) );
 						}
 					}
@@ -4218,19 +4243,18 @@ if ( ! function_exists( 'prflxtrflds_save_user_data' ) ) {
 								array(
 									'user_id'    => esc_sql( $user_id ),
 									'field_id'   => esc_sql( absint( $id ) ),
-									'user_value' => esc_sql( wp_filter_post_kses( wp_unslash( $user_value ) ) ),
+									'user_value' => wp_kses_post( wp_unslash( $user_value ) ),
 								)
 							);
 						}
 					} else {
-						$user_value = wp_filter_post_kses( wp_unslash( $val ) );
 						/** Insert or update value */
 						$wpdb->replace(
 							$wpdb->base_prefix . 'prflxtrflds_user_field_data',
 							array(
 								'user_id'    => esc_sql( $user_id ),
 								'field_id'   => esc_sql( absint( $id ) ),
-								'user_value' => esc_sql( $user_value ),
+								'user_value' => wp_kses_post( wp_unslash( $val ) ),
 							)
 						);
 					}
@@ -4814,8 +4838,8 @@ if ( ! function_exists( 'prflxtrflds_get_fields' ) ) {
 		$where = '';
 
 		if ( ! empty( $args['roles'] ) && is_array( $args['roles'] ) ) {
-			$roles  = implode( '", "', $args['roles'] );
-			$where .= 'AND `' . $wpdb->base_prefix . "prflxtrflds_roles_id`.`role` IN ( '" . $roles . "' ) ";
+			$esses = array_fill( 0, count( $args['roles'] ), '%s' );
+			$where .= $wpdb->prepare( 'AND `' . $wpdb->base_prefix . 'prflxtrflds_roles_id`.`role` IN ( ' . implode( ',', $esses ) . ' ) ', $args['roles'] );
 		}
 
 		if ( false !== $args['visible'] ) {
@@ -4831,13 +4855,13 @@ if ( ! function_exists( 'prflxtrflds_get_fields' ) ) {
 		}
 
 		if ( false !== $args['show'] ) {
-			$exclude = $args['exclude'] ? 'NOT' : '';
+			$exclude = true === $args['exclude'] ? 'NOT' : '';
+			
+			$where_show_in = '';
 
-			if ( is_array( $args['show'] ) ) {
-				$fields        = implode( "', '", $args['show'] );
-				$where_show_in = "IN ( '" . $fields . "' )";
-			} else {
-				$where_show_in = "= '" . $args['show'] . "'";
+			if ( is_array( $args['show'] ) && ! empty( $args['show'] ) ) {
+				$esses         = array_fill( 0, count( $args['show'] ), '%s' );
+				$where_show_in = $wpdb->prepare( 'IN ( ' . implode( ',', $esses ) . ' )', $args['show'] );
 			}
 
 			$where .= 'AND `' . $wpdb->base_prefix . 'prflxtrflds_fields_id`.`field_id` ' . $exclude . ' IN (
@@ -4916,7 +4940,7 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 		if ( '' === $value && isset( $_POST[ $name ][ $field_data['field_id'] ] ) ) {
 			$value = sanitize_text_field( wp_unslash( $_POST[ $name ][ $field_data['field_id'] ] ) );
 		}
-		$max_length = ( isset( $field_data['available_fields'][0]['value_name'] ) ) ? 'maxlength="' . $field_data['available_fields'][0]['value_name'] . '"' : '';
+		$max_length = ( isset( $field_data['available_fields'][0]['value_name'] ) ) ? 'maxlength="' . esc_attr( $field_data['available_fields'][0]['value_name'] ) . '"' : '';
 
 		if ( 2 === intval( $field_data['field_type_id'] ) ) {
 			$unser_textarea      = maybe_unserialize( $field_data['available_fields'][0]['value_name'] );
@@ -4937,9 +4961,9 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 		if ( 'text' === $field_types[ $field_data['field_type_id'] ] ) {
 			$html = sprintf(
 				'<input type="text" name="%1$s[%2$s]" value="%3$s" %4$s %5$s %6$s>',
-				$name,
-				$field_data['field_id'],
-				$value,
+				esc_attr( $name ),
+				esc_attr( $field_data['field_id'] ),
+				esc_attr( $value ),
 				$max_length,
 				$editable_attr,
 				$required_attr
@@ -4949,11 +4973,11 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 		if ( 'textarea' === $field_types[ $field_data['field_type_id'] ] ) {
 			$html = sprintf(
 				'<textarea name="%1$s[%2$s]" rows="%3$s" cols="%4$s" maxlength="%5$s" %6$s %7$s>%8$s</textarea>',
-				$name,
-				$field_data['field_id'],
-				$rows,
-				$cols,
-				$max_length_textarea,
+				esc_attr( $name ),
+				esc_attr( $field_data['field_id'] ),
+				esc_attr( $rows ),
+				esc_attr( $cols ),
+				esc_attr( $max_length_textarea ),
 				$editable_attr,
 				$required_attr,
 				esc_textarea( $value )
@@ -4965,13 +4989,13 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 				foreach ( $field_data['available_fields'] as $key => $checkbox_data ) {
 					$html .= sprintf(
 						'<label class="prflxtrflds-field"><input class="prflxtrflds_input_checkbox" type="checkbox" name="%1$s[%2$s][' . $key . ']" value="%3$s" %4$s %5$s %6$s /> %7$s</label><br />',
-						$name,
-						$field_data['field_id'],
-						$checkbox_data['value_id'],
+						esc_attr( $name ),
+						esc_attr( $field_data['field_id'] ),
+						esc_attr( $checkbox_data['value_id'] ),
 						$editable_attr,
 						$required_attr,
 						checked( ! empty( $value ) && is_array( $value ) && in_array( $checkbox_data['value_id'], $value ), true, false ),
-						$checkbox_data['value_name']
+						esc_html( $checkbox_data['value_name'] )
 					);
 				}
 			}
@@ -4982,13 +5006,13 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 				foreach ( $field_data['available_fields'] as $key => $radio_data ) {
 					$html .= sprintf(
 						'<label class="prflxtrflds-field"><input class="prflxtrflds_input_radio" type="radio" name="%1$s[%2$s]" value="%3$s" %4$s %5$s %6$s > %7$s</label><br />',
-						$name,
-						$field_data['field_id'],
-						$radio_data['value_id'],
+						esc_attr( $name ),
+						esc_attr( $field_data['field_id'] ),
+						esc_attr( $radio_data['value_id'] ),
 						$editable_attr,
 						$required_attr,
 						checked( ! empty( $value ) && $value === $radio_data['value_id'], true, false ),
-						$radio_data['value_name']
+						esc_html( $radio_data['value_name'] )
 					);
 				}
 			}
@@ -4998,16 +5022,16 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 			if ( is_array( $field_data['available_fields'] ) ) {
 				$html = sprintf(
 					'<select name="%1$s[%2$s]" %3$s><option></option>',
-					$name,
-					$field_data['field_id'],
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
 					$editable_attr
 				);
 				foreach ( $field_data['available_fields'] as $key => $option_data ) {
 					$html .= sprintf(
 						'<option value="%1$s" %2$s>%3$s</option><br />',
-						$option_data['value_id'],
+						esc_attr( $option_data['value_id'] ),
 						selected( ! empty( $value ) && $value === $option_data['value_id'], true, false ),
-						$option_data['value_name']
+						esc_html( $option_data['value_name'] )
 					);
 				}
 				$html .= '</select>';
@@ -5020,12 +5044,12 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 					'<input class="prflxtrflds_datetimepicker" type="text" name="%1$s[%2$s]" %3$s %4$s value="%6$s">
 					 <input type="hidden" name="prflxtrflds_date_format" value="%5$s">
 					 <input type="hidden" name="prflxtrflds_user_field_datetime[%2$s]" value="%5$s">',
-					$name,
-					$field_data['field_id'],
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
 					$editable_attr,
 					$required_attr,
-					$date_data['value_name'],
-					$value
+					esc_attr( $date_data['value_name'] ),
+					esc_attr( $value )
 				);
 			}
 		}
@@ -5038,12 +5062,12 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 					'<input class="prflxtrflds_datetimepicker" type="text" name="%1$s[%2$s]" %3$s %4$s value="%6$s">
 					 <input type="hidden" name="prflxtrflds_time_format" value="%5$s">
 					 <input type="hidden" name="prflxtrflds_user_field_datetime[%2$s]" value="%5$s">',
-					$name,
-					$field_data['field_id'],
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
 					$editable_attr,
 					$required_attr,
-					$time_value[ $key ]['value_name'],
-					$value
+					esc_attr( $time_value[ $key ]['value_name'] ),
+					esc_attr( $value )
 				);
 			}
 		}
@@ -5056,13 +5080,13 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 					 <input type="hidden" name="prflxtrflds_time_format" value="%6$s">
 					 <input type="hidden" name="prflxtrflds_date_format" value="%5$s">
 					 <input type="hidden" name="prflxtrflds_user_field_datetime[%2$s]" value="%5$s %6$s">',
-					$name,
-					$field_data['field_id'],
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
 					$editable_attr,
 					$required_attr,
-					$datetime_format['date'],
-					$datetime_format['time'],
-					$value
+					esc_attr( $datetime_format['date'] ),
+					esc_attr( $datetime_format['time'] ),
+					esc_attr( $value )
 				);
 			}
 		}
@@ -5072,13 +5096,13 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 				$html = sprintf(
 					'<input type="number" class="prflxtrflds_number" name="%1$s[%2$s]" %3$s %4$s %5$s value="%6$s"/>
 					<input type="hidden" name="prflxtrflds_user_field_max_number[%2$s]" value="%7$s">',
-					$name,
-					$field_data['field_id'],
-					$max_length_number,
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
+					esc_attr( $max_length_number ),
 					$editable_attr,
 					$required_attr,
-					$value,
-					$number_data['value_name']
+					esc_attr( $value ),
+					esc_attr( $number_data['value_name'] )
 				);
 			}
 		}
@@ -5088,12 +5112,12 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 				$html = sprintf(
 					'<input type="text" class="prflxtrflds_phone" name="%1$s[%2$s]" %4$s %5$s value="%6$s"/>
 					<input type="hidden" name="prflxtrflds_user_field_pattern[%2$s]" value="%3$s">',
-					$name,
-					$field_data['field_id'],
-					$phone_data['value_name'],
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
+					esc_attr( $phone_data['value_name'] ),
 					$editable_attr,
 					$required_attr,
-					$value
+					esc_attr( $value )
 				);
 			}
 		}
@@ -5101,12 +5125,12 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 		if ( 'url' === $field_types[ $field_data['field_type_id'] ] ) {
 			$html = sprintf(
 				'<input type="text" class="medium" name="%1$s[%2$s]" %3$s %4$s %5$s value="%6$s" />',
-				$name,
-				$field_data['field_id'],
+				esc_attr( $name ),
+				esc_attr( $field_data['field_id'] ),
 				$max_length,
 				$editable_attr,
 				$required_attr,
-				$value
+				esc_attr( $value )
 			);
 		}
 
@@ -5114,17 +5138,17 @@ if ( ! function_exists( 'prflxtrflds_get_field_html' ) ) {
 			if ( is_array( $field_data['available_fields'] ) ) {
 				$html = sprintf(
 					'<select name="%1$s[%2$s]" %3$s>',
-					$name,
-					$field_data['field_id'],
+					esc_attr( $name ),
+					esc_attr( $field_data['field_id'] ),
 					$editable_attr
 				);
 				$countries = prflxtrflds_get_country();
 				foreach ( $countries as $country_id => $country_name ) {
 						$html .= sprintf(
 							'<option value="%1$s" %2$s>%3$s</option>',
-							$country_id,
+							esc_attr( $country_id ),
 							selected( ! empty( $value ) && $value === $country_id, true, false ),
-							$country_name
+							esc_html( $country_name )
 						);
 				}
 				$html .= '</select>';
@@ -5192,7 +5216,7 @@ if ( ! function_exists( 'prflxtrflds_user_profile_fields_in_register_form' ) ) {
 								<p>
 										<label>
 											<?php
-											esc_html_e( $one_entry['field_name'], 'profile-extra-fields' );
+											esc_html( $one_entry['field_name'] );
 											if ( ! empty( $one_entry['required'] ) ) {
 												echo esc_attr( $one_entry['required'] );
 											}
@@ -5392,6 +5416,7 @@ if ( ! function_exists( 'prflxtrflds_register_error' ) ) {
 					if ( empty( $_POST['prflxtrflds_user_field_value'][ $required_id ] ) ) {
 						/** Error for non-textfield */
 						$name = isset( $_POST['prflxtrflds_field_name'][ $required_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $required_id ] ) ) : '';
+						/* translators: 1: Field name */
 						$errors->add( 'prflxtrflds_required_error', sprintf( __( 'Required field %1$s is not filled. Data was not saved!', 'profile-extra-fields' ), '<strong>' . $name . '</strong>' ) );
 						$required_array[] = $required_id;
 					}
@@ -5402,6 +5427,7 @@ if ( ! function_exists( 'prflxtrflds_register_error' ) ) {
 					if ( ! empty( $_POST['prflxtrflds_user_field_value'][ $field_id ] ) && ! in_array( $field_id, $required_array ) ) {
 						if ( ! preg_match( '/^' . str_replace( '\*', '[0-9]', preg_quote( $pattern ) ) . '$/', sanitize_text_field( wp_unslash( $_POST['prflxtrflds_user_field_value'][ $field_id ] ) ) ) ) {
 							$name = isset( $_POST['prflxtrflds_field_name'][ $field_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $field_id ] ) ) : '';
+							/* translators: 1: Field name, 2: Pattern */
 							$errors->add( 'prflxtrflds_match_error', sprintf( __( 'Field %1$s does not match %2$s. Data was not saved!', 'profile-extra-fields' ), '<strong>' . $name . '</strong>', '<strong>' . $pattern . '</strong>' ) );
 						}
 					}
@@ -5433,10 +5459,12 @@ if ( ! function_exists( 'prflxtrflds_register_error' ) ) {
 							$d = date_create_from_format( $pattern, sanitize_text_field( wp_unslash( $_POST['prflxtrflds_user_field_value'][ $field_id ] ) ) );
 							if ( ! $d || ! $d->format( $pattern ) === $_POST['prflxtrflds_user_field_value'][ $field_id ] ) {
 								$name = isset( $_POST['prflxtrflds_field_name'][ $field_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $field_id ] ) ) : '';
+								/* translators: 1: Field name, 2: Pattern */
 								$errors->add( 'prflxtrflds_match_error', sprintf( __( 'Field %1$s does not match %2$s. Data was not saved!', 'profile-extra-fields' ), '<strong>' . $name . '</strong>', '<strong>' . $pattern . '</strong>' ) );
 							}
 						} elseif ( ! strtotime( sanitize_text_field( wp_unslash( $_POST['prflxtrflds_user_field_value'][ $field_id ] ) ) ) ) {
 							$name = isset( $_POST['prflxtrflds_field_name'][ $field_id ] ) ? sanitize_text_field( wp_unslash( $_POST['prflxtrflds_field_name'][ $field_id ] ) ) : '';
+							/* translators: 1: Field name, 2: Pattern */
 							$errors->add( 'prflxtrflds_match_error', sprintf( __( 'Field %1$s does not match %2$s. Data was not saved!', 'profile-extra-fields' ), '<strong>' . $name . '</strong>', '<strong>' . $pattern . '</strong>' ) );
 						}
 					}
@@ -5577,7 +5605,7 @@ if ( ! function_exists( 'prflxtrflds_get_lgnrgstrfrm_fields_table' ) ) {
 				if ( ! empty( $data['required'] ) ) {
 					$input .= '<span>' . $data['required'] . '</span>';
 				}
-				$input .= '</label>' . prflxtrflds_get_field_html( $data, 'prflxtrflds_user_field_value', array( 'placeholder="' . $data['description'] . '"' ) );
+				$input .= '</label>' . prflxtrflds_get_field_html( $data, 'prflxtrflds_user_field_value', array( 'placeholder="' . esc_attr( $data['description'] ) . '"' ) );
 				$input .= '</div>';
 			}
 		}
